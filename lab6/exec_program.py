@@ -110,46 +110,5 @@ if is_statements(state):
 
 
 
-# Huvud funktionen
-
-def exec_program(p):
-    """ska tolka helt connstcalc program"""
-    if not is_program(p):
-        raise Exception("Ej korrekt program")
-    statements = program_statements(p)
-    exec_statements(statements)
-
-
-def exec_statements(s):
-    """kör en eller flera satser"""
-    if is_statements(s):
-        exec_statement(first_statement(s))
-        exec_statements(rest_statements(s))
-    else:
-        exec_statement(s)
-
-def exes_statement(s):
-    if is_output(s):
-        
-
-def exec_output(o):
-
-
-
-def exec_selection(sel):
-
-
-# för B- delen 
-
-def eval_expression(e):
-
-
-
-      
-
-#%%
-
-
-
 
 
