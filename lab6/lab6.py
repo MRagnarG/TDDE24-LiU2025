@@ -48,31 +48,36 @@ def exec_selection(selection):
         else:
             exec_statement(false_b)
 
-
 def eval_condition(cond):
-    
-    op = condition_operator(cond) 
-    c_l = condition_left(cond)
-    c_r = condition_right(cond)
-    assert is_constant(c_l), f"{c_l} måste vara ett tal."
-    assert is_constant(c_r), f"{c_r} måste vara ett tal."
-    # Checks condition
-    return eval(f"{c_l} {op} {c_r}")
+    return evaluate()
     
 
 def eval_binaryexpr(bin_exp):
-
-    op = binaryexpr_operator(bin_exp)
-    b_l = binaryexpr_left(bin_exp)
-    b_r = binaryexpr_right(bin_exp)
-    return eval(f"{b_l} {op} {b_r}")
-
-def evaluate(exp):
-
-    assert len(exp) == 3, "Längden måste vara 3"
-
+    v, o, h = bin_exp
+    
+    if is_constant(v) and is_binaryoper(o) and is_constant(h):
+        return evaluate(v, o ,h)
+    
     
 
+def evaluate(t1, op, t2):
+
+    if isinstance(t1, list):
+        vänster = evaluate(t1[0], t1[1], t1[2])
+
+    if isinstance(t2, list):
+        höger = evaluate(t2[0], t2[1], t2[2])
+
+    if op == '>' : return vänster > höger
+    if op == '<' : return vänster < höger
+    if op == '=' : return vänster == höger
+    if op == '+' : return vänster + höger
+    if op == '-' : return vänster - höger
+    if op == '*' : return vänster * höger
+    if op == '/' : return vänster / höger
+
+    else:
+        raise Exception(f"Ogiltig operator: {op}")
 
 
 # --------------------------------------
