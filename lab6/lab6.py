@@ -49,7 +49,18 @@ def exec_selection(selection):
             exec_statement(false_b)
 
 def eval_condition(cond):
-    return evaluate()
+    v, o, h = cond
+    
+    if is_constant(v) and is_condoper(o) and is_constant(h):
+        return evaluate(v, o ,h)
+    
+    if isinstance(v, list):
+        v = eval_binaryexpr([v[0], v[1], v[2]])
+
+    if isinstance(h, list):
+        h = eval_binaryexpr([h[0], h[1], h[2]])
+    
+    return evaluate(v, o , h)
     
 
 def eval_binaryexpr(bin_exp):
@@ -58,15 +69,15 @@ def eval_binaryexpr(bin_exp):
     if is_constant(v) and is_binaryoper(o) and is_constant(h):
         return evaluate(v, o ,h)
     
+    if isinstance(v, list):
+        v = eval_binaryexpr([v[0], v[1], v[2]])
+
+    if isinstance(h, list):
+        h = eval_binaryexpr([h[0], h[1], h[2]])
     
+    return evaluate(v, o , h)
 
-def evaluate(t1, op, t2):
-
-    if isinstance(t1, list):
-        vänster = evaluate(t1[0], t1[1], t1[2])
-
-    if isinstance(t2, list):
-        höger = evaluate(t2[0], t2[1], t2[2])
+def evaluate(vänster, op, höger):
 
     if op == '>' : return vänster > höger
     if op == '<' : return vänster < höger
@@ -90,7 +101,7 @@ if __name__ == "__main__":
     p1 = ["calc", ["print", 2], ["print", 4]]
     exec_program(p1)
 
-    p2 = ["calc", ["if", [3, ">", 5], ["print", 2], ["print", 4]]]
+    p2 = ["calc", ["if", [[[3, "-", 1], "+", 5], ">", 5], ["print", 2], ["print", 4]]]
     exec_program(p2)
 
 
