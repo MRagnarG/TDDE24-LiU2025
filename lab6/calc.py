@@ -199,7 +199,7 @@ def is_constant(p):
 # ----------------------------------------------------------------------------
 
 """
-
+ 
     (* För att vi inte själva ska råka läsa fel och blanda ihop EBNF-komma
     och det ',' som ingår i vårt språk skapar vi en icke-terminal för detta... *)
     COMMA = ',' ;
