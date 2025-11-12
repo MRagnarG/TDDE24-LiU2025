@@ -1,15 +1,31 @@
 from calc import *
 
+
 def exec_program(p):
-    # Kolla om det är ett program
+    """
+    Kör ett 'calc'-program.
+
+    Args:
+        p (list): Programlista som börjar med 'calc' följt av statements.
+
+    Raises:
+        AssertionError: Om p inte är ett giltigt program.
+    """
+    # Kollar om det är ett program
     assert is_program(p), f"{p} is not a program."
 
-    #  Kollar om det vi har är statements
+    # Kollar om det vi har är statements
     if is_statements(program_statements(p)):
         exec_statements(program_statements(p))
 
 
 def exec_statements(states):
+    """
+    Kör en sekvens av statements i ordning.
+
+    Args:
+        states (list): En eller flera statements att exekvera.
+    """
     # Tar första element i statement och jobba med den
     exec_statement(first_statement(states))
 
@@ -19,73 +35,133 @@ def exec_statements(states):
 
 
 def exec_statement(state):
-    # I den fall har vi en selection 'if', så vi kollar det bara.
-    if is_selection(state):
+    """
+    Kör ett enskilt statement.
+
+    Args:
+        state (list): Statement som t.ex. ['print', expr]
+          eller ['if', cond, then, else?].
+    """
+    if is_selection(state):  # if
         exec_selection(state)
 
-    elif is_output(state):
+    elif is_output(state):  # print
         exec_output(state)
 
-# ---------------------------------
 
-def exec_selection(selection):
+def exec_selection(selection):  # if
+    """
+    Kör ett selection(if)-statement.
 
+    Args:
+        selection (list): ['if', cond, true_branch, false_branch?].
+
+    Return:
+        returnerar true- eller false-branch beroende på om cond utvärderas
+          till True/False.
+    """
     cond = selection_condition(selection)
     true_b = selection_true_branch(selection)
-    false_b = selection_false_branch(selection) if (
-    selection_has_false_branch(selection)
-    ) else None
+    false_b = (
+        selection_false_branch(selection)
+        if (selection_has_false_branch(selection))
+        else None
+    )
 
     """Evaluerar villkoret"""
-    if eval_condition (cond):
+    if eval_condition(cond):
         exec_statement(true_b)
     elif false_b is not None:
         exec_statement(false_b)
 
-def eval_condition(cond):
-    v, o, h = cond
-    
-    if is_constant(v) and is_condoper(o) and is_constant(h):
-        return evaluate(v, o ,h)
-    
-    if isinstance(v, list):
-        v = eval_binaryexpr([v[0], v[1], v[2]])
 
-    if isinstance(h, list):
-        h = eval_binaryexpr([h[0], h[1], h[2]])
-    
-    return evaluate(v, o , h)
-    
+def eval_operand(op):
+    """Utvärderar operand om det är ett uttryck, annars returneras
+    värdet direkt."""
+    return eval_binaryexpr(op) if isinstance(op, list) else op
+
+
+def eval_condition(cond):
+    """
+    Utvärdera ett logiskt villkor.
+
+    Args:
+        cond (list): [vänster, operator, höger]. Sidor kan vara värden eller
+          nästlade uttryck.
+                     Operator är en jämförelse (t.ex. '<', '>', '=')
+                      enligt calc.py.
+
+    Returns:
+        bool: True om villkoret håller, annars False.
+
+    Raises:
+        Exception: Om operatorn är ogiltig för villkor.
+    """
+    v, o, h = cond
+
+    if is_constant(v) and is_condoper(o) and is_constant(h):
+        return evaluate(v, o, h)
+
+    v = eval_operand(v)
+    h = eval_operand(h)
+
+    return evaluate(v, o, h)
+
 
 def eval_binaryexpr(bin_exp):
-    v, o, h = bin_exp
-    
-    if is_constant(v) and is_binaryoper(o) and is_constant(h):
-        return evaluate(v, o ,h)
-    
-    if isinstance(v, list):
-        v = eval_binaryexpr([v[0], v[1], v[2]])
+    """
+    Utvärdera ett binärt aritmetiskt uttryck.
 
-    if isinstance(h, list):
-        h = eval_binaryexpr([h[0], h[1], h[2]])
-    
-    return evaluate(v, o , h)
+    Args:
+        expr (list): [vänster, operator, höger]. Vänster/höger kan vara tal
+          eller nästlade uttryck.
+                     Tillåtna operatorer: (t.ex. '+', '-', '*', '/')
+
+    Returns:
+        int | float: Resultatet av beräkningen.
+    """
+    v, o, h = bin_exp
+
+    if is_constant(v) and is_binaryoper(o) and is_constant(h):
+        return evaluate(v, o, h)
+
+    v = eval_operand(v)
+    h = eval_operand(h)
+
+    return evaluate(v, o, h)
+
 
 def evaluate(vänster, op, höger):
+    """
+    Utför en jämförelse eller aritmetisk operation mellan två värden.
 
-    if op == '>' : return vänster > höger
-    if op == '<' : return vänster < höger
-    if op == '=' : return vänster == höger
-    if op == '+' : return vänster + höger
-    if op == '-' : return vänster - höger
-    if op == '*' : return vänster * höger
-    if op == '/' : return vänster / höger
+    Args:
+        vänster (int | float): Vänstra operandens värde.
+        op (str): Operatorn som anger vilken operation som ska utföras.
+                  Stöd: '>', '<', '=', '+', '-', '*', '/'.
+        höger (int | float): Högra operandens värde.
+
+    Returns:
+        int | float | bool: Resultatet av operationen.
+    """
+    if op == ">":
+        return vänster > höger
+    if op == "<":
+        return vänster < höger
+    if op == "=":
+        return vänster == höger
+    if op == "+":
+        return vänster + höger
+    if op == "-":
+        return vänster - höger
+    if op == "*":
+        return vänster * höger
+    if op == "/":
+        return vänster / höger
 
     else:
         raise Exception(f"Ogiltig operator: {op}")
 
-
-# --------------------------------------
 
 def eval_expression(expr):
     """Bestämmer vilken typ av uttryck det är och beräknar det."""
@@ -96,22 +172,17 @@ def eval_expression(expr):
     else:
         raise Exception(f"Fel uttryck: {expr}")
 
+
 def exec_output(outp):
+    """
+    Kör ett output(print)-statement.
+
+    Args:
+        outp (list): ['print', expr] där expr är ett värde eller uttryck.
+    """
     out_exp = output_expression(outp)
     val = eval_expression(out_exp)
     print(val)
-
-if __name__ == "__main__":
-    p1 = ["calc", ["print", 2], ["print", 4]]
-    exec_program(p1)
-
-    p2 = ["calc", ["if", [[[3, "-", 1], "+", 5], ">", 5], ["print", 2], ["print", 4]]]
-    exec_program(p2)
-
-
-# %%
-## TEST SEKTIONEN --------------------
-
 
 
 if __name__ == "__main__":
@@ -151,6 +222,3 @@ if __name__ == "__main__":
         exec_program(p7)
     except Exception as e:
         print("Fel fångat som väntat:", e)
-
-
-
