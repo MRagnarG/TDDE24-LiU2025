@@ -289,3 +289,41 @@ def exec_output(outp, var_tabel: dict):  # print
 
     return var_tabel
 
+
+if __name__ == "__main__":
+    print("=== Test 1: Flera print-satser ===")
+    p1 = ["calc", ["print", 2], ["print", 4]]
+    exec_program(p1)
+    # Förväntat: 2 4
+
+    print("\n=== Test 2: Enkla uttryck ===")
+    p2 = ["calc", ["print", [3, "+", 5]], ["print", [10, "/", 2]]]
+    exec_program(p2)
+    # Förväntat: 8 5.0
+
+    print("\n=== Test 3: Nästlade uttryck ===")
+    p3 = ["calc", ["print", [[3, "+", 2], "*", 4]]]
+    exec_program(p3)
+    # Förväntat: 20
+
+    print("\n=== Test 4: If med sant villkor ===")
+    p4 = ["calc", ["if", [3, ">", 1], ["print", 9], ["print", 0]]]
+    exec_program(p4)
+    # Förväntat: 9
+
+    print("\n=== Test 5: If med falskt villkor ===")
+    p5 = ["calc", ["if", [2, "=", 3], ["print", 111], ["print", 222]]]
+    exec_program(p5)
+    # Förväntat: 222
+
+    print("\n=== Test 6: If utan else ===")
+    p6 = ["calc", ["if", [5, "<", 10], ["print", 77]]]
+    exec_program(p6)
+    # Förväntat: 77
+
+    print("\n=== Test 7: Felaktig operator (ska ge Exception) ===")
+    try:
+        p7 = ["calc", ["print", [5, "%", 2]]]
+        exec_program(p7)
+    except Exception as e:
+        print("Fel fångat som väntat:", e)
