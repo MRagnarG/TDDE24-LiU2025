@@ -121,7 +121,7 @@ def exec_assignment(assign, var_tabel: dict):  # set
 
     # Kopierar orig_tabelen för att modifiera den
     ny_tabel = var_tabel.copy()
-    ny_tabel[ass_var] = eval_operand(ass_exp, var_tabel)
+    ny_tabel[ass_var] = eval_expression(ass_exp, var_tabel)
 
     return ny_tabel
 
@@ -176,17 +176,15 @@ def exec_selection(selection, var_tabel: dict):  # if
         return var_tabel
 
 
-def eval_operand(op, var_tabel: dict):
-    """Utvärderar operand om det är ett uttryck, elles variabeln,
+def eval_expression(op, var_tabel: dict):
+    """Utvärderar expression om det är ett uttryck, elles variabeln,
     annars returneras värdet direkt."""
     if is_binaryexpr(op):
         return eval_binaryexpr(op, var_tabel)
     elif is_constant(op):
-        return op   
-    elif is_variable(op) and op in var_tabel():
+        return int(op)   
+    elif is_variable(op) and op in var_tabel:
         return var_tabel[op]
-    else:
-        raise ValueError(f"Fel uttryck: {op}")
 
 
 def eval_condition(cond, var_tabel: dict):
@@ -202,15 +200,21 @@ def eval_condition(cond, var_tabel: dict):
     Returns:
         bool: True om villkoret håller, annars False.
     """
-    v, o, h = cond
 
-    if is_constant(v) and is_condoper(o) and is_constant(h):
-        return evaluate(v, o, h)
+    v = condition_left(cond)
+    o = condition_operator(cond)
+    h = condition_right(cond)
 
-    v = eval_operand(v, var_tabel)
-    h = eval_operand(h, var_tabel)
 
-    return evaluate(v, o, h)
+    v = eval_expression(v, var_tabel)
+    h = eval_expression(h, var_tabel)
+
+    if o == ">":
+        return v > h
+    elif o == "<":
+        return v < h
+    elif o == "=":
+        return v == h
 
 
 def eval_binaryexpr(bin_exp, var_tabel: dict):
@@ -225,47 +229,21 @@ def eval_binaryexpr(bin_exp, var_tabel: dict):
     Returns:
         int | float: Resultatet av beräkningen.
     """
-    v, o, h = bin_exp
+    v = binaryexpr_left(bin_exp)
+    o = binaryexpr_operator(bin_exp)
+    h = binaryexpr_right(bin_exp)
 
-    if is_constant(v) and is_binaryoper(o) and is_constant(h):
-        return evaluate(v, o, h)
+    v = eval_expression(v, var_tabel)
+    h = eval_expression(h, var_tabel)
 
-    v = eval_operand(v, var_tabel)
-    h = eval_operand(h, var_tabel)
-
-    return evaluate(v, o, h)
-
-
-def evaluate(vänster, op, höger):
-    """
-    Utför en jämförelse eller aritmetisk operation mellan två värden.
-
-    Args:
-        vänster (int | float): Vänstra operandens värde.
-        op (str): Operatorn som anger vilken operation som ska utföras.
-                  Stöd: '>', '<', '=', '+', '-', '*', '/'.
-        höger (int | float): Högra operandens värde.
-
-    Returns:
-        int | float | bool: Resultatet av operationen.
-    """
-    if op == ">":
-        return vänster > höger
-    elif op == "<":
-        return vänster < höger
-    elif op == "=":
-        return vänster == höger
-    elif op == "+":
-        return vänster + höger
-    elif op == "-":
-        return vänster - höger
-    elif op == "*":
-        return vänster * höger
-    elif op == "/":
-        return vänster / höger
-
-    else:
-        raise Exception(f"Ogiltig operator: {op}")
+    if o == "+":
+        return v + h
+    elif o == "-":
+        return v - h
+    elif o == "*":
+        return v * h
+    elif o == "/":
+        return v / h
     
 
 def exec_output(outp, var_tabel: dict):  # print
@@ -280,7 +258,7 @@ def exec_output(outp, var_tabel: dict):  # print
         Modifierat tabelen med nya värden och/eller nya variabler.
     """
     out_exp = output_expression(outp)
-    val = eval_operand(out_exp, var_tabel)
+    val = eval_expression(out_exp, var_tabel)
 
     if is_variable(out_exp):
         print(f"{out_exp} = {val}")
@@ -291,6 +269,7 @@ def exec_output(outp, var_tabel: dict):  # print
 
 
 if __name__ == "__main__":
+    # ---------------- UTAN VARIABELN TABELEN ------------
     print("=== Test 1: Flera print-satser ===")
     p1 = ["calc", ["print", 2], ["print", 4]]
     exec_program(p1)
@@ -327,3 +306,34 @@ if __name__ == "__main__":
         exec_program(p7)
     except Exception as e:
         print("Fel fångat som väntat:", e)
+
+    # --------------------- MED VARIABEL TABELEN -----------------
+    print("=== Test 8: set-satsen ===")
+    p8 = ["calc", ["set", "a", 10]]
+    new_table = exec_program(p8)
+    print(new_table)
+    # Förväntat: {'a': 10}
+
+    print("=== Test 9: set-satsen med print-satsen ===")
+    p9 = ["calc", ["set", "a", 0], ["print", "a"]]
+    exec_program(p9)
+    # Förväntat: a = 0
+
+    print("=== Test 10: Fakultet räkning ===")
+    p10 = ["calc", ["read", "n"], ["set", "res", 1],
+    ["while", ["n", ">", 1], ["set", "res", ["res", "*", "n"]], 
+    ["set", "n", ["n", "-", 1]]], ["print", "res"]]
+    exec_program(p10)
+    # Förväntat: res = 24
+
+    print("=== Test 11: Fibonnaci ===")
+    p11 = ["calc", ["read", "n"], ["set", "a", 0], ["set", "b", 1],
+    ["set", "i", "n"], ["while", ["i", ">", 0], ["set", "temp", "b"], 
+    ["set", "b", ["a", "+", "b"]], ["set", "a", "temp"], 
+    ["set", "i", ["i", "-", 1]]], ["print", "a"]]
+    exec_program(p11)
+    # Förväntat: res = 21
+ 
+
+
+    
