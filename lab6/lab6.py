@@ -82,7 +82,7 @@ def exec_statement(state, var_tabel : dict):
     
     else:
         print(f"{state} ERROR")
-
+ 
     return ny_tabel
 
 def exec_repetition(rep, var_tabel : dict): # While
@@ -263,6 +263,7 @@ def evaluate(vänster, op, höger):
 
     else:
         raise Exception(f"Ogiltig operator: {op}")
+    
 
 
 def exec_output(outp, var_tabel : dict): #print
