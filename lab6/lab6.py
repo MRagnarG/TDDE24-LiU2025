@@ -1,16 +1,22 @@
 from calc import *
 
 
-def exec_program(p, var_tabel:dict = None):
+def exec_program(p, var_tabel:dict):
     """
     Kör ett 'calc'-program.
 
     Args:
         p (list): Programlista som börjar med 'calc' följt av statements.
+        var_tabel (dict) : Variabel tabel som är en valfri argument.
 
     Raises:
         AssertionError: Om p inte är ett giltigt program.
+
+    Return:
+        Nya tabelen som fick från interpretator. Om ingen tabellen fås, 
+        då returnerar den en tom tabel.
     """
+    # Kollar om vi fick någon tabeln, annars använder vi en tom
     if var_tabel is None:
         var_tabel = {}
 
@@ -30,6 +36,10 @@ def exec_statements(states, var_tabel:dict):
 
     Args:
         states (list): En eller flera statements att exekvera.
+        var_tabel (dict) : Variabel tabel som kan vara tom eller inte.
+
+    Returns:
+        Modifierat tabelen med nya värden och/eller nya variabler.
     """
     # Tar första element i statement och jobba med den
     ny_tabel_1 = exec_statement(first_statement(states), var_tabel)
@@ -49,6 +59,10 @@ def exec_statement(state, var_tabel : dict):
     Args:
         state (list): Statement som t.ex. ['print', expr]
           eller ['if', cond, then, else?].
+        var_tabel (list) : Variabel tabel som kan vara tom eller inte.
+    
+    Returns:
+        Modifierat tabelen med nya värden och/eller nya variabler.
     """
     if is_selection(state):  # if
         ny_tabel = exec_selection(state, var_tabel)
@@ -67,7 +81,17 @@ def exec_statement(state, var_tabel : dict):
 
     return ny_tabel
 
-def exec_repetition(rep, var_tabel : dict):
+def exec_repetition(rep, var_tabel : dict): # While
+    """
+    Kör ett repetition(while)-statement.
+
+    Args:
+        rep (list): ['while', CONDITION, STATEMENTS]
+        var_tabel (dict): Variabel tabel som kan vara tom eller inte.
+
+    Returns:
+        Modifierat tabelen med nya värden och/eller nya variabler.
+    """
     rep_con = repetition_condition(rep)
     rep_states = repetition_statements(rep)
 
@@ -77,21 +101,43 @@ def exec_repetition(rep, var_tabel : dict):
     
     return aktuell
 
-def exec_assignment (assign, var_tabel:dict):
+def exec_assignment (assign, var_tabel:dict): # set
+    """
+    Kör ett assignment(set)-statement.
+
+    Args:
+        assign (list): ['set', VARIABLE, EXPRESSION]
+        var_tabel (dict): Variabel tabel som kan vara tom eller inte.
+
+    Returns:
+        Modifierat tabelen med nya värden och/eller nya variabler.
+    """
 
     ass_var = assignment_variable(assign)
     ass_exp = assignment_expression(assign)
 
+    # Kopierar orig_tabelen för att modifiera den
     ny_tabel = var_tabel.copy()
     ny_tabel[ass_var] = eval_operand(ass_exp, var_tabel)
 
     return ny_tabel
 
-def exec_input(inp, var_tabel : dict):
+def exec_input(inp, var_tabel : dict): # read
+    """
+    Kör ett input(read)-statement.
+
+    Args:
+        inp (list): ['read', VARIABLE]
+        var_tabel (dict): Variabel tabel som kan vara tom eller inte.
+
+    Returns:
+        Modifierat tabelen med nya värden och/eller nya variabler.
+    """
 
     inp_var = input_variable(inp)
     var_val = int(input(f"Enter value for {inp_var}: ").strip())
 
+    # Kopierar orig_tabelen för att modifiera den
     ny_tabel = var_tabel.copy()
     ny_tabel[inp_var] = var_val
 
@@ -148,9 +194,6 @@ def eval_condition(cond, var_tabel : dict):
 
     Returns:
         bool: True om villkoret håller, annars False.
-
-    Raises:
-        Exception: Om operatorn är ogiltig för villkor.
     """
     v, o, h = cond
 
@@ -186,7 +229,7 @@ def eval_binaryexpr(bin_exp, var_tabel : dict):
     return evaluate(v, o, h, var_tabel)
 
 
-def evaluate(vänster, op, höger, var_tabel : dict):
+def evaluate(vänster, op, höger):
     """
     Utför en jämförelse eller aritmetisk operation mellan två värden.
 
@@ -218,12 +261,16 @@ def evaluate(vänster, op, höger, var_tabel : dict):
         raise Exception(f"Ogiltig operator: {op}")
 
 
-def exec_output(outp, var_tabel : dict):
+def exec_output(outp, var_tabel : dict): #print
     """
     Kör ett output(print)-statement.
 
     Args:
-        outp (list): ['print', expr] där expr är ett värde eller uttryck.
+        outp (list): ['print', EXPRESSION]
+        var_tabel (dict): Variabel tabel som kan vara tom eller inte.
+
+    Returns:
+        Modifierat tabelen med nya värden och/eller nya variabler.
     """
     out_exp = output_expression(outp)
     val = eval_operand(out_exp, var_tabel)
