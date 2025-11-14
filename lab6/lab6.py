@@ -1,7 +1,8 @@
 from calc import *
 
 
-def exec_program(p, var_tabel:dict):
+
+def exec_program(p, var_tabel:dict = None):
     """
     Kör ett 'calc'-program.
 
@@ -47,7 +48,7 @@ def exec_statements(states, var_tabel:dict):
     # Om den har fler än ett element, jobbar med den separat.
     if not empty_statements(rest_statements(states)):
         ny_tabel_2 = exec_statements(rest_statements(states), ny_tabel_1)
-        return ny_tabel_2
+        return ny_tabel_1 and ny_tabel_2
 
     return ny_tabel_1
 
@@ -68,7 +69,7 @@ def exec_statement(state, var_tabel : dict):
         ny_tabel = exec_selection(state, var_tabel)
 
     elif is_output(state):  # print
-        ny_tabel = exec_output(state, var_tabel)
+        return exec_output(state, var_tabel)
 
     elif is_repetition(state): # while
         ny_tabel = exec_repetition(state, var_tabel)
@@ -78,6 +79,9 @@ def exec_statement(state, var_tabel : dict):
     
     elif is_input(state): # read
         ny_tabel = exec_input(state, var_tabel)
+    
+    else:
+        print(f"{state} ERROR")
 
     return ny_tabel
 
@@ -164,14 +168,14 @@ def exec_selection(selection, var_tabel : dict):  # if
 
     """Evaluerar villkoret"""
     if eval_condition(cond, var_tabel):
-        return exec_statements(true_b, var_tabel)
+        return exec_statement(true_b, var_tabel)
     elif false_b is not None:
-        return exec_statements(false_b, var_tabel)
+        return exec_statement(false_b, var_tabel)
 
 
 def eval_operand(op, var_tabel : dict):
-    """Utvärderar operand om det är ett uttryck, annars returneras
-    värdet direkt."""
+    """Utvärderar operand om det är ett uttryck, elles variabeln,
+     annars returneras värdet direkt."""
     if is_binaryexpr(op):
         return eval_binaryexpr(op, var_tabel)
     elif is_variable(op) and op in var_tabel.keys():
@@ -198,12 +202,12 @@ def eval_condition(cond, var_tabel : dict):
     v, o, h = cond
 
     if is_constant(v) and is_condoper(o) and is_constant(h):
-        return evaluate(v, o, h, var_tabel)
+        return evaluate(v, o, h)
 
     v = eval_operand(v, var_tabel)
     h = eval_operand(h, var_tabel)
 
-    return evaluate(v, o, h, var_tabel)
+    return evaluate(v, o, h)
 
 
 def eval_binaryexpr(bin_exp, var_tabel : dict):
@@ -221,12 +225,12 @@ def eval_binaryexpr(bin_exp, var_tabel : dict):
     v, o, h = bin_exp
 
     if is_constant(v) and is_binaryoper(o) and is_constant(h):
-        return evaluate(v, o, h, var_tabel)
+        return evaluate(v, o, h)
 
     v = eval_operand(v, var_tabel)
     h = eval_operand(h, var_tabel)
 
-    return evaluate(v, o, h, var_tabel)
+    return evaluate(v, o, h)
 
 
 def evaluate(vänster, op, höger):
@@ -274,7 +278,8 @@ def exec_output(outp, var_tabel : dict): #print
     """
     out_exp = output_expression(outp)
     val = eval_operand(out_exp, var_tabel)
-    print(val)
+
+    return print(val)
 
 
 if __name__ == "__main__":
