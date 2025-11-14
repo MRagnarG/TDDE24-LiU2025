@@ -1,8 +1,7 @@
 from calc import *
 
 
-
-def exec_program(p, var_tabel:dict = None):
+def exec_program(p, var_tabel: dict = None):
     """
     Kör ett 'calc'-program.
 
@@ -14,7 +13,7 @@ def exec_program(p, var_tabel:dict = None):
         AssertionError: Om p inte är ett giltigt program.
 
     Return:
-        Nya tabelen som fick från interpretator. Om ingen tabellen fås, 
+        Nya tabelen som fick från interpretator. Om ingen tabellen fås,
         då returnerar den en tom tabel.
     """
     # Kollar om vi fick någon tabeln, annars använder vi en tom
@@ -26,14 +25,14 @@ def exec_program(p, var_tabel:dict = None):
 
     # Kollar om det vi har är statements
     if is_statements(program_statements(p)):
-       ny_tabel =  exec_statements(program_statements(p), var_tabel)
-    
+        ny_tabel = exec_statements(program_statements(p), var_tabel)
+
     return ny_tabel if ny_tabel is not None else var_tabel
 
 
-def exec_statements(states, var_tabel:dict):
+def exec_statements(states, var_tabel: dict):
     """
-    Kör en sekvens av statements i ordning.
+    Exekverar statements från vänster till höger och skickar med uppdaterad variabeltabell.
 
     Args:
         states (list): En eller flera statements att exekvera.
@@ -52,7 +51,7 @@ def exec_statements(states, var_tabel:dict):
     return ny_tabel
 
 
-def exec_statement(state, var_tabel : dict):
+def exec_statement(state, var_tabel: dict):
     """
     Kör ett enskilt statement.
 
@@ -60,7 +59,7 @@ def exec_statement(state, var_tabel : dict):
         state (list): Statement som t.ex. ['print', expr]
           eller ['if', cond, then, else?].
         var_tabel (list) : Variabel tabel som kan vara tom eller inte.
-    
+
     Returns:
         Modifierat tabelen med nya värden och/eller nya variabler.
     """
@@ -70,24 +69,24 @@ def exec_statement(state, var_tabel : dict):
     elif is_output(state):  # print
         ny_tabel = exec_output(state, var_tabel)
 
-    elif is_repetition(state): # while
+    elif is_repetition(state):  # while
         ny_tabel = exec_repetition(state, var_tabel)
-    
-    elif is_assignment(state): # set
+
+    elif is_assignment(state):  # set
         ny_tabel = exec_assignment(state, var_tabel)
-    
-    elif is_input(state): # read
+
+    elif is_input(state):  # read
         ny_tabel = exec_input(state, var_tabel)
-    
+
     else:
-        print(f"{state} ERROR")
+        raise ValueError(f"Ogiltigt statement: {state}")
 
     return ny_tabel
 
-def exec_repetition(rep, var_tabel : dict): # while
-    """
-    Kör ett repetition(while)-statement.
 
+def exec_repetition(rep, var_tabel: dict):  # while
+    """
+    Kör ett repetition(while)-statement tills villkoret blir falskt.
     Args:
         rep (list): ['while', CONDITION, STATEMENTS]
         var_tabel (dict): Variabel tabel som kan vara tom eller inte.
@@ -104,7 +103,8 @@ def exec_repetition(rep, var_tabel : dict): # while
 
     return aktuell
 
-def exec_assignment (assign, var_tabel:dict): # set
+
+def exec_assignment(assign, var_tabel: dict):  # set
     """
     Kör ett assignment(set)-statement.
 
@@ -125,7 +125,8 @@ def exec_assignment (assign, var_tabel:dict): # set
 
     return ny_tabel
 
-def exec_input(inp, var_tabel : dict): # read
+
+def exec_input(inp, var_tabel: dict):  # read
     """
     Kör ett input(read)-statement.
 
@@ -144,9 +145,10 @@ def exec_input(inp, var_tabel : dict): # read
     ny_tabel = var_tabel.copy()
     ny_tabel[inp_var] = var_val
 
-    return ny_tabel    
+    return ny_tabel
 
-def exec_selection(selection, var_tabel : dict):  # if
+
+def exec_selection(selection, var_tabel: dict):  # if
     """
     Kör ett selection(if)-statement.
 
@@ -174,20 +176,20 @@ def exec_selection(selection, var_tabel : dict):  # if
         return var_tabel
 
 
-def eval_operand(op, var_tabel : dict):
+def eval_operand(op, var_tabel: dict):
     """Utvärderar operand om det är ett uttryck, elles variabeln,
-     annars returneras värdet direkt."""
+    annars returneras värdet direkt."""
     if is_binaryexpr(op):
         return eval_binaryexpr(op, var_tabel)
-    elif is_variable(op) and op in var_tabel.keys():
-        return var_tabel[op]
     elif is_constant(op):
-        return op
+        return op   
+    elif is_variable(op) and op in var_tabel():
+        return var_tabel[op]
     else:
-        raise Exception(f"Fel uttryck: {op}")
+        raise ValueError(f"Fel uttryck: {op}")
 
 
-def eval_condition(cond, var_tabel : dict):
+def eval_condition(cond, var_tabel: dict):
     """
     Utvärdera ett logiskt villkor.
 
@@ -211,7 +213,7 @@ def eval_condition(cond, var_tabel : dict):
     return evaluate(v, o, h)
 
 
-def eval_binaryexpr(bin_exp, var_tabel : dict):
+def eval_binaryexpr(bin_exp, var_tabel: dict):
     """
     Utvärdera ett binärt aritmetiskt uttryck.
 
@@ -249,24 +251,24 @@ def evaluate(vänster, op, höger):
     """
     if op == ">":
         return vänster > höger
-    if op == "<":
+    elif op == "<":
         return vänster < höger
-    if op == "=":
+    elif op == "=":
         return vänster == höger
-    if op == "+":
+    elif op == "+":
         return vänster + höger
-    if op == "-":
+    elif op == "-":
         return vänster - höger
-    if op == "*":
+    elif op == "*":
         return vänster * höger
-    if op == "/":
+    elif op == "/":
         return vänster / höger
 
     else:
         raise Exception(f"Ogiltig operator: {op}")
 
 
-def exec_output(outp, var_tabel : dict): #print
+def exec_output(outp, var_tabel: dict):  # print
     """
     Kör ett output(print)-statement.
 
@@ -286,3 +288,4 @@ def exec_output(outp, var_tabel : dict): #print
         print(val)
 
     return var_tabel
+
