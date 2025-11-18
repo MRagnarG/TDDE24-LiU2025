@@ -182,7 +182,7 @@ def eval_expression(op, var_tabel: dict):
     if is_binaryexpr(op):
         return eval_binaryexpr(op, var_tabel)
     elif is_constant(op):
-        return int(op)   
+        return int(op)
     elif is_variable(op) and op in var_tabel:
         return var_tabel[op]
 
@@ -204,7 +204,6 @@ def eval_condition(cond, var_tabel: dict):
     v = condition_left(cond)
     o = condition_operator(cond)
     h = condition_right(cond)
-
 
     v = eval_expression(v, var_tabel)
     h = eval_expression(h, var_tabel)
@@ -244,7 +243,7 @@ def eval_binaryexpr(bin_exp, var_tabel: dict):
         return v * h
     elif o == "/":
         return v / h
-    
+
 
 def exec_output(outp, var_tabel: dict):  # print
     """
@@ -320,20 +319,37 @@ if __name__ == "__main__":
     # Förväntat: a = 0
 
     print("=== Test 10: Fakultet räkning ===")
-    p10 = ["calc", ["read", "n"], ["set", "res", 1],
-    ["while", ["n", ">", 1], ["set", "res", ["res", "*", "n"]], 
-    ["set", "n", ["n", "-", 1]]], ["print", "res"]]
+    p10 = [
+        "calc",
+        ["read", "n"],
+        ["set", "res", 1],
+        [
+            "while",
+            ["n", ">", 1],
+            ["set", "res", ["res", "*", "n"]],
+            ["set", "n", ["n", "-", 1]],
+        ],
+        ["print", "res"],
+    ]
     exec_program(p10)
     # Förväntat: res = 24
 
     print("=== Test 11: Fibonnaci ===")
-    p11 = ["calc", ["read", "n"], ["set", "a", 0], ["set", "b", 1],
-    ["set", "i", "n"], ["while", ["i", ">", 0], ["set", "temp", "b"], 
-    ["set", "b", ["a", "+", "b"]], ["set", "a", "temp"], 
-    ["set", "i", ["i", "-", 1]]], ["print", "a"]]
+    p11 = [
+        "calc",
+        ["read", "n"],
+        ["set", "a", 0],
+        ["set", "b", 1],
+        ["set", "i", "n"],
+        [
+            "while",
+            ["i", ">", 0],
+            ["set", "temp", "b"],
+            ["set", "b", ["a", "+", "b"]],
+            ["set", "a", "temp"],
+            ["set", "i", ["i", "-", 1]],
+        ],
+        ["print", "a"],
+    ]
     exec_program(p11)
     # Förväntat: res = 21
- 
-
-
-    
