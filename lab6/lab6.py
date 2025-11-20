@@ -32,7 +32,8 @@ def exec_program(p, var_tabel: dict = None):
 
 def exec_statements(states, var_tabel: dict):
     """
-    Exekverar statements från vänster till höger och skickar med uppdaterad variabeltabell.
+    Exekverar statements från vänster till höger och skickar med uppdaterad
+      variabeltabell.
 
     Args:
         states (list): En eller flera statements att exekvera.
@@ -340,14 +341,14 @@ if __name__ == "__main__":
         ["read", "n"],
         ["set", "a", 0],
         ["set", "b", 1],
-        ["set", "i", "n"],
+        ["set", "t", "n"],
         [
             "while",
-            ["i", ">", 0],
+            ["t", ">", 0],
             ["set", "temp", "b"],
             ["set", "b", ["a", "+", "b"]],
             ["set", "a", "temp"],
-            ["set", "i", ["i", "-", 1]],
+            ["set", "t", ["t", "-", 1]],
         ],
         ["print", "a"],
     ]
