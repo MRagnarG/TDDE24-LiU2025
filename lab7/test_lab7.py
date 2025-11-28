@@ -2,7 +2,6 @@
 from lab7 import search, match
 import pytest
 
-# Samma databas som i uppgiften
 db = [
     [['författare', ['john', 'zelle']],
      ['titel', ['python', 'programming', 'an', 'introduction', 'to', 'computer', 'science']],
@@ -25,12 +24,12 @@ db = [
      ['år', 1993]],
 ]
 
-# ------------------ TESTER FÖR search ------------------ #
+# ------------------ TESTER FÖR search ------------------ 
 
 def test_search_zelle_python_any_year():
     """
     Mönster:
-      - författare: & zelle  (valfritt förnamn, efternamn 'zelle')
+      - författare: & zelle  (valfritt förnamn, efternamn : 'zelle')
       - titel: -- python --  (ordet 'python' någonstans i titeln)
       - år: &                (vilket år som helst)
     Förväntan: båda böckerna av John Zelle där 'python' finns i titeln (index 0 och 3).
@@ -48,11 +47,11 @@ def test_search_zelle_python_any_year():
     assert result[1] == db[3]
 
 
-def test_search_any_author_two_word_title_any_year():
+def test_two_word_title():
     """
     Mönster:
       - första fältet: --       (valfri författare-del)
-      - titel: [&, &]           (två ord i titeln – två joker-tecken)
+      - titel: [&, &]           (två ord i titeln - två joker-tecken)
       - sista fältet: --        (valfritt år-fält)
     Förväntan: bara boken 'diskret matematik' (index 1).
     """
@@ -68,7 +67,7 @@ def test_search_any_author_two_word_title_any_year():
     assert result[0] == db[1]
 
 
-def test_search_year_2042_no_match():
+def test_no_match_year():
     """
     Mönster:
       - författare: -- (ignoreras)
@@ -87,9 +86,9 @@ def test_search_year_2042_no_match():
     assert result == []
 
 
-def test_search_empty_pattern_returns_whole_db():
+def test_empty_pattern_returns_whole_db():
     """
-    Enligt din search-implementation:
+    Enligt search-implementation:
       om mönsterlistan är tom -> returnera hela databasen.
     """
     pattern = []
@@ -99,9 +98,9 @@ def test_search_empty_pattern_returns_whole_db():
     assert result == db
 
 
-def test_search_empty_database_returns_false():
+def test_empty_database_returns_false():
     """
-    Enligt din search-implementation:
+    Enligt search-implementation:
       om databasen är tom -> returnera False.
     """
     pattern = [
@@ -115,21 +114,21 @@ def test_search_empty_database_returns_false():
     assert result is False
 
 
-# ------------------ TESTER FÖR match (enklare fall) ------------------ #
+# ------------------ TESTER FÖR match (enklare fall) ------------------ 
 
-def test_match_exact_list():
+def test_exact_list():
     seq = ['python', 'programming']
     pattern = ['python', 'programming']
     assert match(seq, pattern) is True
 
 
-def test_match_single_wildcard_any_word():
+def test_single_joker_any_word():
     seq = ['python']
     pattern = ['&']
     assert match(seq, pattern) is True
 
 
-def test_match_wildcard_prefix():
+def test_joker_prefix():
     """
     & följt av ett ord: ska kunna matcha 'john zelle' mot '& zelle'
     """
@@ -138,7 +137,7 @@ def test_match_wildcard_prefix():
     assert match(seq, pattern) is True
 
 
-def test_match_subsequence_with_double_dash():
+def test_subsequence_with_double_dash():
     """
     '--' ska kunna hoppa över okända element:
     ['--', 'python', '--'] ska matcha en lista där 'python' finns någonstans i mitten.
@@ -148,7 +147,7 @@ def test_match_subsequence_with_double_dash():
     assert match(seq, pattern) is True
 
 
-def test_match_not_matching_returns_false():
+def test_not_matching_returns_false():
     seq = ['data', 'structures']
     pattern = ['python']
     assert match(seq, pattern) is False
