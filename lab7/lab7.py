@@ -34,57 +34,69 @@ varje mönster, har följande struktur:
 3:e lager (om inte &): &, sökt_info ; --, sökt_info, -- ; sökt_info, & ;
                        &, & .
 """
-def match(seq, pattern):
-    """
-    Returns whether given sequence matches the given pattern
-    """
 
+def match(seq:list, pattern:list)-> bool:
+    """Returns whether given sequence matches the given pattern."""
+
+    # --- Basfall ---
     if not pattern:
+        # Tomt mönster bara matchar om seq också är tom
         return not seq
-    
-    elif not seq:
+
+    if not seq:
+        # Mönster kvar
+        # (inklusive ev. '--'), så tom seq kan inte matcha.
         return False
-    
-    elif pattern == '--' or (pattern[0] == '--' and len(pattern) == 1):
+
+    # Hantera specialfallet '--' (antingen som str eller som ['--'])
+    if pattern == '--' or (
+        isinstance(pattern, list)
+        and len(pattern) == 1
+        and pattern[0] == '--'
+    ):
         return True
-    
+
+    # --- Hantera ev. nästlade listor ---
     if isinstance(seq[0], list) and isinstance(pattern[0], list):
-        return match(seq[0][0:], pattern[0][0:])
-    
-    if pattern[0] == '&':
+        return match(seq[0], pattern[0])
+
+    first = pattern[0]
+
+    # --- '&' ---
+    if first == '&':
+        # Enstaka '&' mot ett ord -> matchar alltid
         if len(pattern) == 1 and len(seq) == 1:
             return True
-        
-        elif pattern[1] == '&' and all(x == '&' for x in pattern):
-            if len(seq) == len(pattern):
-                return True
-            else:
-                return match(seq[2:], pattern[2:])
-        
-        else:
-            return match(seq[1:], pattern[1:])
-    
-    elif seq[0] == pattern[0]:
+
+        # Mönster som bara består av '&' (t.ex. ['&', '&'])
+        # då antal ord måste stämma
+        if all(p == '&' for p in pattern):
+            return len(seq) == len(pattern)
+
+        # '&' följt av något konkret (t.ex. ['&', 'zelle'])
+        #  -> hoppa ett ord fram i båda
         return match(seq[1:], pattern[1:])
-    
-    elif pattern[0] == '--':
+
+    # --- Match på första elementet ---
+    if seq[0] == first:
+        return match(seq[1:], pattern[1:])
+
+    # --- '--' ---
+    if first == '--':
+        # '--' kan stå för godtycklig (ev. tom) delsekvens i början,
+        # så vi testar att kolla om resten av mönster stämmer med seq.
         return match(seq, pattern[1:])
-    
-    elif pattern[0] != seq[0]:
+
+    # --- Första elementet matchar inte ---
+    if first != seq[0]:
+        # Om mönstret bara har ett element kvar -> ingen träff
         if len(pattern) == 1:
             return False
-        else:
-            return match(seq[1:], pattern)
+        # Annars försöker vi matcha mönstret lite längre fram i seq
+        return match(seq[1:], pattern)
     
-    elif isinstance(pattern[1], list):
-        return match[seq[1], pattern[1]]
-    
-    else:
-        return False
 
-        
-
-def search(mönster, database):
+def search(mönster:list , database:list)-> list:
 
     if not mönster:
         return database
@@ -111,8 +123,4 @@ def search(mönster, database):
 
     return res
     
-print(search([['författare', ['&', 'zelle']], ['titel', ['--', 'python', '--']], ['år', '&']], db))
-print("\n")
-print(search(['--', ['titel', ['&', '&']], '--'], db))
-print("\n")
-print(search(['--', ['år', 2042], '--'], db))
+
