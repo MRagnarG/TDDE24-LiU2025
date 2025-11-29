@@ -1,5 +1,5 @@
 # test_books.py
-from lab7 import search, match
+from lab7a import search, match
 import pytest
 
 db = [
