@@ -8,6 +8,22 @@ def traverse(
     leaf_fn: Callable,
     empty_tree_fn: Callable,
     )-> list:
+    """Function that, given a tree (list) and 3 functions, can work with
+    inner lists depending on it's structure and returns a new list with all
+    elements in one single layer list.
+
+    Args:
+        tree (list): list with elements that can also be lists, empty or not.
+        inner_node_fn (Callable): Given function to work with inner nodes from
+        the main list (tree).
+        leaf_fn (Callable): Given function that will be used to work with inner
+        leaf (lists) on the main list, that contains a single element.
+        empty_tree_fn (Callable): Givne fucntion that will be used to work with
+        empty inner lists on the main list.
+
+    Returns:
+        list: New list with acceptable values from other three functions.
+    """
     if not tree:
         return empty_tree_fn()
 
@@ -29,7 +45,20 @@ def traverse(
 # DEL 2
 
 
-def contains_key(searched_key, searched_db):
+def contains_key(searched_key: int, searched_db : list)-> bool:
+    """Function that  will return if a given key (value) exists
+    on a given database. Uses the function traverse to work with
+    inner lists.
+
+    Args:
+        searched_key (int): Searched key (value)
+        searched_db (list): Database that we want to look through and
+        search for desired key.
+
+    Returns:
+        bool: True/False dpeending on if the searched key exists on the given database.
+    """
+    
     def mty_tree():
         return False
 
@@ -74,7 +103,16 @@ def contains_key(searched_key, searched_db):
 
 # DEL 3
 
-def tree_size(tree):
+def tree_size(tree:list)-> int:
+    """Function that  will return how many elements a given tree (list) has.
+    Uses the function traverse to work with inner lists.
+
+    Args:
+        tree (list): List with possibly inner lists.
+
+    Returns:
+        int: Number of elements of the tree
+    """
     def empty_tree():
         return 0
     
@@ -103,7 +141,17 @@ def tree_size(tree):
 
 # DEL 4
 
-def tree_depth(tree):
+def tree_depth(tree : list)-> int:
+    """Function that given a tree (list) will return the depth of it,
+    how many lists there are on the main list, including itself, that
+    are not empty. Uses the function traverse to work with inner lists.
+
+    Args:
+        tree (list): List with possibly inner lists.
+
+    Returns:
+        int: Depth of the tree
+    """
 
     def empty_tree():
         return 1
