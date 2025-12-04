@@ -211,3 +211,42 @@ def tree_depth(tree: list) -> int:
 
 
 print(tree_depth([1, 5, [10, 7, [5, 6, 7]]]))
+
+
+# --------------------- TEST SEKTIONEN ----------------------
+# Tree size tests:
+def test_tree_size():
+
+    tests = {
+        # tree : size
+        [1]: 1,
+        [1, 5, 10]: 3,
+        [1, 5, [10, 7, 5]]: 5,
+        [1, 5, [10, 7, [5, 6, 7]]]: 7,
+        [1, 5, [10, 7, [[], 6, 7]]] : 6
+    }
+
+    for test in tests:
+        expected = test[tests]
+        result = tree_depth[test]
+        assert result == expected, (
+            f"Expected: {expected} size for this tree: {test}, but got : {result} "
+        )
+        
+# Tree depth tests:
+def test_tree_depth():
+    tests = {
+        # tree : depth
+        [1]: 1,
+        [1, 5, 10]: 2,
+        [1, 5, [10, 7, 5]]: 3,
+        [1, 5, [10, 7, [5, 6, 7]]]: 4,
+        [1, 5, [10, 7, [[], 6, 7]]] : 4
+    }
+    for test in tests:
+        expected = test[tests]
+        result = tree_depth[test]
+        assert result == expected, (
+            f"Expected: {expected} depth for this tree: {test}, but got : {result} "
+        )
+
