@@ -54,6 +54,7 @@ def test_countain_key():
         assert result == expected, (
             f"Expected: {expected} for this key: {key} in {db} but got : {result} "
         )
+
 # Tree size tests:
 def test_tree_size():
 
@@ -91,3 +92,11 @@ def test_tree_depth():
         )
 
 
+def test_all():
+    test_traverse_empty_tree()
+    test_traverse_inner_node()
+    test_traverse_leaves_only()
+    test_countain_key()
+    test_tree_depth()
+    test_tree_size()
+    print("All tests passed!")
