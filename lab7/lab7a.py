@@ -1,39 +1,3 @@
-from books import db
-
-
-# ------------------ EXEMPEL PÅ PATTERN --------------------------------
-[['författare', ['&', 'zelle']], ['titel', ['--', 'python', '--']], ['år', '&']]
-# lista[ p1[p1.1, list[p1.2]], p2[p2.1, [p.2]], p3[] ]
-# vars huvudparameter (pn): [huvudnyckel, parameter]
-# vars parameter i pn: [&, arg]; [---, arg, ---], [parameter , &]
-
-['--', ['år', 2042], '--']
-['--', ['titel', ['&', '&']], '--']
-# lista[---, arg, ---]
-# huvudparameter: [---, p1, ---]
-# parameter: [&, &]
-
-# --------------------SAMMANFATTNING--------------------------------
-# 1sta lager: lista[-- , [arg], --] eller 
-#             lista[ [p1], [p2], [p3] ]
-
-# 2nda lager: [huvudnyckel, [parameter], [--, [parameter], --];
-
-#3de lager: [&, arg]; [--, arg, --], [parameter , &], [&, &]
-
-"""
-SLUTSATS:
-varje mönster, har följande struktur:
-
-1sta lager : [författare, titel, år]
-    där: det finns 3 olika parameter (författare, titel, år)
-    som kan i sin tur vara: riktiga nästlastade listor, eller --
-
-2nda lager (om inte --) : parameter , sökt_info / &
-
-3:e lager (om inte &): &, sökt_info ; --, sökt_info, -- ; sökt_info, & ;
-                       &, & .
-"""
 
 def match(seq:list, pattern:list)-> bool:
     """Returns whether given sequence matches the given pattern."""
@@ -97,7 +61,18 @@ def match(seq:list, pattern:list)-> bool:
     
 
 def search(mönster:list , database:list)-> list:
+    """Function that given a database and a search parameter, finds
+    the items in the database that matches the searched parameter.
 
+    Args:
+        mönster (list[str/list]): Searched parameter
+        database (list[list[str]]): Database with different items.
+
+    Returns:
+        list: Matched items
+    """
+    
+    # Base case 
     if not mönster:
         return database
     
@@ -106,6 +81,7 @@ def search(mönster:list , database:list)-> list:
     
     parametrar = {}
     
+    # Lägger till alla möjliga parameter i parametrar dictionary
     for i in range(len(mönster)):
         parametrar[f"p{i}"] = mönster[i]
 
@@ -117,7 +93,7 @@ def search(mönster:list , database:list)-> list:
             if not match(kategori, param):
                 alla_matchar = False
                 break   # sluta kolla denna item
-
+        
         if alla_matchar:
             res.append(item)
 
