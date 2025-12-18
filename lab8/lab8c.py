@@ -27,6 +27,7 @@ def remove(
     new_apps = []
 
     removed = False
+    
     for appointment in cd_iter_appointments(cal_day):
         if time_equals(ts_start(app_span(appointment)), start_time):
             removed = True
