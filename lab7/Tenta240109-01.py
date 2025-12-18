@@ -26,3 +26,7 @@ def sums(seq: list[int]) -> list[int]:
             nya_listan.append(num + nya_listan[-1])
 
     return nya_listan
+
+
+
+
