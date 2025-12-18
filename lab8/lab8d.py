@@ -86,8 +86,6 @@ def compute_free_spans(
     """
     Computes free spans (gaps) between booked spans within [start, end).
 
-    Note: This returns spans as (Time, Time) tuples to match your current style.
-    If you prefer TimeSpan objects, replace tuples with new_time_span(...).
     """
     if not booked:
         return [(start, end)]
