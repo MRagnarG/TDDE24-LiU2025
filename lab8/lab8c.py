@@ -17,15 +17,21 @@ def remove(cal_name: str, d: int, m: str, st: str) -> CalendarDay:
     """
     day = new_day(d)
     month = new_month(m)
-    start_time = new_time_from_string(start_time)
-    cal_day = cm_get_day(cy_get_month(month, get_calendar(cal_name)), day)
+    start_time = new_time_from_string(st)
+
 
     # BASFALL --------------------------
-    if not calendar_exists(cal_name):
+    try:
+        cal_year = get_calendar(cal_name)
+    except ValueError:
         print("No such calendar exists.")
         return
     
+    
     new_date(day, month) # Ensure that the date is proper.
+
+    cal_month = cy_get_month(month, cal_year)
+    cal_day = cm_get_day(cal_month, day)
 
     if cd_is_empty(cal_day):
         print("Calendar day is empty.")
