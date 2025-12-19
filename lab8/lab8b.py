@@ -1,11 +1,12 @@
 from cal_abstraction import *
+from cal_abstraction import Appointment
 
 # =========================================================================
 # Type definition
 # =========================================================================
 
 # Define the type somehow...  The initial "" is simply here as a placeholder.
-TimeSpanSeq = list
+TimeSpanSeq = NamedTuple("TimeSpanSeq", ("appointments", List[Appointment] ))
 
 # =========================================================================
 #  Function implementations
