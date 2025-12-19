@@ -167,15 +167,7 @@ def show_free(cal_name: str, d: int, m: str, start: str, end: str):
     if not available_spans:
         return None
 
-    # Print Time as HH:MM-HH:MM
-    for span in available_spans:
-        st, en = ts_start(span), ts_end(span)
-
-        st_h = hour_number(time_hour(st))
-        st_m = minute_number(time_minute(st))
-        en_h = hour_number(time_hour(en))
-        en_m = minute_number(time_minute(en))
-
-        print(f"{st_h:02d}:{st_m:02d}-{en_h:02d}:{en_m:02d}")
+    # Print Time
+    show_time_spans(available_spans)
 
     return
