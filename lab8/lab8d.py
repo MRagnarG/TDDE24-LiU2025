@@ -83,9 +83,7 @@ def merge_booked_spans(spans: TimeSpanSeq) -> TimeSpanSeq:
 def compute_free_spans(
     booked: TimeSpanSeq, start: Time, end: Time
 ) -> TimeSpanSeq:
-    """
-    Computes free spans (gaps) between booked spans within [start, end).
-
+    """ Computes free spans (gaps) between booked spans within [start, end).
     """
     if not booked:
         return [new_time_span(start, end)]
