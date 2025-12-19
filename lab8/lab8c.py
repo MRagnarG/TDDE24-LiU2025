@@ -104,3 +104,53 @@ def year_with_updated_month(
         return new_calendar_year(kept_months)
 
     return cy_plus_cm(cal_year, new_month_value)
+
+
+#Tester 
+
+def test_lab8c():
+    print("===== LAB 8C TESTS =====")
+
+    # Test 1: Calendar does not exist
+    print("\nTest 1: Calendar does not exist")
+    remove("NoSuchCalendar", 10, "sep", "10:00")
+
+     # Test 2: Empty calendar day
+    print("\nTest 2: Empty calendar day")
+    create("Cal1")
+    remove("Cal1", 10, "sep", "10:00") 
+
+    # Test 3: Successful removal
+    print("\nTest 4: Successful removal")
+    create("Cal3")
+    book("Cal3", 10, "sep", "09:00", "10:00", "Meeting")
+    remove("Cal3", 10, "sep", "09:00")
+
+    # Test 4: Remove only appointment on a day
+    print("\nTest 5: Remove only appointment on a day")
+    create("Cal4")
+    book("Cal4", 15, "sep", "13:00", "14:00", "Only a meeting")
+    remove("Cal4", 15, "sep", "13:00")
+    remove("Cal4", 15, "sep", "13:00")
+
+     # Test 5: Multiple appointments on same day
+    print("\nTest 6: Multiple appointments on same day")
+    create("Cal5")
+    book("Cal5", 5, "nov", "09:00", "10:00", "Meeting A")
+    book("Cal5", 5, "nov", "11:00", "12:00", "Meeting B")
+    remove("Cal5", 5, "nov", "09:00")
+    remove("Cal5", 5, "nov", "11:00")
+
+if __name__ == "__main__":
+      test_lab8c()
+
+
+
+
+    
+
+
+
+
+
+
