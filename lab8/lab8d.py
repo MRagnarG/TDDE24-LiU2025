@@ -45,6 +45,10 @@ def filter_overlapping_spans(
 
 
 def clip_spans_to_window(spans: TimeSpanSeq, start: Time, end: Time) -> TimeSpanSeq:
+    """
+    Clip each TimeSpan in spans to the overlap with the time window [start, end),
+    and return the resulting spans as a new TimeSpanSeq.
+    """
     window = new_time_span(start, end)
     clipped = [ts_overlapping_part(span, window) for span in tss_iter_spans(spans)]
     return new_time_span_seq(clipped)
@@ -84,7 +88,6 @@ def compute_free_spans(
 ) -> TimeSpanSeq:
     """
     Computes free spans (gaps) between booked spans within [start, end).
-
     """
     if tss_is_empty(booked):
         return new_time_span_seq([new_time_span(start, end)])
@@ -144,6 +147,10 @@ def free_spans(cal_day: CalendarDay, start: Time, end: Time) -> TimeSpanSeq:
 
 
 def show_free(cal_name: str, d: int, m: str, start: str, end: str):
+    """
+    Print all free time spans for a given calendar day within a time interval.
+    Returns None if no free time is available or the calendar does not exist.
+    """
     day = new_day(d)
     month = new_month(m)
     start_time = new_time_from_string(start)

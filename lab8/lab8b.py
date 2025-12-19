@@ -31,6 +31,7 @@ def new_time_span_seq(time_spans: list[TimeSpan] | None = None) -> TimeSpanSeq:
 
 
 def tss_is_empty(tss: TimeSpanSeq) -> bool:
+    """Return True if the TimeSpanSeq contains no time spans."""
     ensure_type(tss, TimeSpanSeq)
     return not tss.spans
 
@@ -58,6 +59,7 @@ def tss_plus_span(tss: TimeSpanSeq, ts: TimeSpan) -> TimeSpanSeq:
 
 
 def tss_iter_spans(tss: TimeSpanSeq):
+    """Iterate over all TimeSpan objects in the sequence in order."""
     ensure_type(tss, TimeSpanSeq)
     for ts in tss.spans:
         yield ts
@@ -79,6 +81,10 @@ def show_time_spans(tss: TimeSpanSeq) -> None:
 # Keep only time spans that satisfy pred.
 # You do not need to modify this function.
 def tss_keep_spans(tss, pred):
+    """
+    Return a new TimeSpanSeq containing only the spans
+    for which pred(span) evaluates to True.
+    """
     result = new_time_span_seq()
     for span in tss_iter_spans(tss):
         if pred(span):
