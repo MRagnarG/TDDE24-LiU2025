@@ -44,24 +44,23 @@ def filter_overlapping_spans(
     return tss_keep_spans(spans, overlaps_window)
 
 
-def clip_spans_to_window(
-    spans: TimeSpanSeq, start: Time, end: Time
-) -> TimeSpanSeq:
-    """Clips each span so it lies within the time window [start, end)."""
+def clip_spans_to_window(spans: TimeSpanSeq, start: Time, end: Time) -> TimeSpanSeq:
     window = new_time_span(start, end)
-    clipped = [ts_overlapping_part(span, window) for span in spans]
+    clipped = [ts_overlapping_part(span, window) for span in tss_iter_spans(spans)]
     return new_time_span_seq(clipped)
 
 
 def merge_booked_spans(spans: TimeSpanSeq) -> TimeSpanSeq:
     """Merges overlapping or touching booked time spans into non-overlapping spans."""
-    if not spans:
-        return []
+    if tss_is_empty(spans):
+        return new_time_span_seq()
+    
+    span_list = list(tss_iter_spans(spans))
 
     merged = []  # list[TimeSpan]
-    current = spans[0]
+    current = span_list[0]
 
-    for nxt in spans[1:]:
+    for nxt in span_list[1:]:
         cur_start, cur_end = ts_start(current), ts_end(current)
         nxt_start, nxt_end = ts_start(nxt), ts_end(nxt)
 
@@ -87,29 +86,30 @@ def compute_free_spans(
     Computes free spans (gaps) between booked spans within [start, end).
 
     """
-    if not booked:
-        return [new_time_span(start, end)]
+    if tss_is_empty(booked):
+        return new_time_span_seq([new_time_span(start, end)])
 
+    booked_list = list(tss_iter_spans(booked))
     free = [] # list[tuple[Time, Time]]
 
     # gap before first booking
-    first_start = ts_start(booked[0])
+    first_start = ts_start(booked_list[0])
     if time_precedes(start, first_start):
         free.append(new_time_span(start, first_start))
 
     # gaps between bookings
-    for i in range(len(booked) - 1):
-        a_end = ts_end(booked[i])
-        b_start = ts_start(booked[i + 1])
+    for i in range(len(booked_list) - 1):
+        a_end = ts_end(booked_list[i])
+        b_start = ts_start(booked_list[i + 1])
         if time_precedes(a_end, b_start):
             free.append(new_time_span(a_end, b_start))
 
     # gap after last booking
-    last_end = ts_end(booked[-1])
+    last_end = ts_end(booked_list[-1])
     if time_precedes(last_end, end):
         free.append(new_time_span(last_end, end))
 
-    return free
+    return new_time_span_seq(free)
 
 
 def free_spans(cal_day: CalendarDay, start: Time, end: Time) -> TimeSpanSeq:
@@ -129,14 +129,13 @@ def free_spans(cal_day: CalendarDay, start: Time, end: Time) -> TimeSpanSeq:
     """
 
     if cd_is_empty(cal_day):
-        return [new_time_span(start, end)]
+        return new_time_span_seq([new_time_span(start, end)])
 
     booked = collect_booked_spans(cal_day)
 
     overlapping = filter_overlapping_spans(booked, start, end)
-
-    if not overlapping:
-        return [new_time_span(start, end)]
+    if tss_is_empty(overlapping):
+        return new_time_span_seq([new_time_span(start, end)])
 
     clipped = clip_spans_to_window(overlapping, start, end)
     merged = merge_booked_spans(clipped)
@@ -164,10 +163,9 @@ def show_free(cal_name: str, d: int, m: str, start: str, end: str):
         cal_day=cal_day, start=start_time, end=end_time
     )
 
-    if not available_spans:
+    if tss_is_empty(available_spans):
         return None
 
     # Print Time
     show_time_spans(available_spans)
-
     return

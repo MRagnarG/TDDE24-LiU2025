@@ -6,7 +6,7 @@ from cal_abstraction import Appointment
 # =========================================================================
 
 # Define the type somehow...  The initial "" is simply here as a placeholder.
-TimeSpanSeq = NamedTuple("TimeSpanSeq", ("appointments", List[Appointment] ))
+TimeSpanSeq = NamedTuple("TimeSpanSeq", [("spans", List[TimeSpan])])
 
 # =========================================================================
 #  Function implementations
@@ -18,13 +18,13 @@ TimeSpanSeq = NamedTuple("TimeSpanSeq", ("appointments", List[Appointment] ))
 def new_time_span_seq(time_spans: list[TimeSpan] | None = None) -> TimeSpanSeq:
     """Skapa en ny TimeSpanSeq (sorterad på starttid)."""
     if time_spans is None:
-        return []
+        return TimeSpanSeq([])
 
     ensure_type(time_spans, list)
     for time_span in time_spans:
         ensure_type(time_span, TimeSpan)
 
-    result = []
+    result = TimeSpanSeq([])
     for ts in time_spans:
         result = tss_plus_span(result, ts)
     return result
@@ -32,7 +32,7 @@ def new_time_span_seq(time_spans: list[TimeSpan] | None = None) -> TimeSpanSeq:
 
 def tss_is_empty(tss: TimeSpanSeq) -> bool:
     ensure_type(tss, TimeSpanSeq)
-    return not tss
+    return not tss.spans
 
 
 def tss_plus_span(tss: TimeSpanSeq, ts: TimeSpan) -> TimeSpanSeq:
@@ -54,12 +54,12 @@ def tss_plus_span(tss: TimeSpanSeq, ts: TimeSpan) -> TimeSpanSeq:
         else:
             return [first] + add_span(span, spans[1:])
 
-    return add_span(ts, list(tss))
+    return TimeSpanSeq(add_span(ts, list(tss.spans)))
 
 
 def tss_iter_spans(tss: TimeSpanSeq):
     ensure_type(tss, TimeSpanSeq)
-    for ts in tss:
+    for ts in tss.spans:
         yield ts
 
 
